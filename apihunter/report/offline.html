@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>APIHunter · Offline</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f4f6f9; --paper:#fff; --subtle:#f7f9fc; --ink:#16243a; --muted:#596b82;
+  --line:#dfe5ed; --blue:#305fc5; --wash:#edf3ff; --accent:#244fae; --inverse:#fff;
+  --green:#13725b; --mint:#e6f6f0; --red:#b34248; --pink:#fceced;
+  --amber:#975707; --sand:#fff3db; --quiet:#e1e7f0; --hover:#f1f5fa;
+  --shadow:0 2px 4px #20385605,0 1px 1px #20385605;
+}
+:root.dark {
+  color-scheme:dark;
+  --bg:#10161f; --paper:#18212f; --subtle:#131c29; --ink:#e3ebf8; --muted:#a3b4cc;
+  --line:#2c3a4e; --blue:#89adff; --wash:#213454; --accent:#b2caff; --inverse:#0f1e33;
+  --green:#7ee2bb; --mint:#183c35; --red:#ff9c9c; --pink:#432830;
+  --amber:#f2bc77; --sand:#3a3021; --quiet:#344358; --hover:#202e43;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.48 system-ui,sans-serif }
+button,select,input { font:inherit; color:inherit; min-width:0 }
+button,select { cursor:pointer }
+button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:9px 14px;
+  border:1px solid var(--line); border-radius:8px; font-weight:550; background:var(--paper);
+  transition:background .15s,color .15s; line-height:20px; box-shadow:var(--shadow) }
+button:disabled { opacity:.5; cursor:default }
+button:hover:enabled { background:var(--hover) }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+button.primary { background:var(--blue); color:var(--inverse); border-color:var(--blue) }
+button.primary:hover:enabled { background:var(--accent) }
+button.flat { background:none; box-shadow:none; border:0; padding:8px; color:var(--muted) }
+button.icon { width:36px; height:36px; padding:0; flex-shrink:0 }
+svg { width:17px; height:17px; flex:none; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linejoin:round; stroke-linecap:round }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:30px; line-height:1.25; letter-spacing:-1px; font-weight:680 }
+h2 { font-size:17px; letter-spacing:-.35px; font-weight:650 }
+h3 { font-size:14px; font-weight:620 }
+small,.small { font-size:12px }
+code,.mono { font:13px/1.5 "SFMono-Regular",Consolas,"Liberation Mono",monospace; overflow-wrap:anywhere }
+.muted,small { color:var(--muted) }
+.flex,.between,.actions,.brand,nav,.title,.group { display:flex; align-items:center; gap:10px }
+.between,.title { justify-content:space-between }
+.wrap { width:min(1220px,93%); margin:auto }
+header { background:var(--paper); border-bottom:1px solid var(--line) }
+header .wrap { min-height:68px; gap:32px }
+.brand { font-size:20px; font-weight:720; letter-spacing:-.75px; gap:9px }
+.brand svg { width:32px; height:32px; color:var(--blue); fill:currentColor; stroke:none }
+nav { margin-right:auto; gap:4px; align-self:stretch }
+nav button.flat { border-radius:0; padding:0 15px; height:100%; position:relative }
+nav button.active { color:var(--accent) }
+nav button.active:after { content:""; position:absolute; bottom:-1px; height:3px; border-radius:3px 3px 0 0; background:var(--blue); inset-inline:10px }
+.count { font-size:11px; line-height:18px; min-width:19px; background:var(--quiet); color:var(--ink); border-radius:5px }
+.online { gap:7px; font-weight:500; color:var(--muted); font-size:13px; margin-right:10px }
+.dot { display:inline-block; flex:none; width:7px; height:7px; border-radius:50%; background:currentColor }
+.online .dot { background:#21a17c; box-shadow:0 0 0 4px var(--mint) }
+.title { margin:30px 0 22px; flex-wrap:wrap; gap:16px }
+.title p { color:var(--muted); margin-top:6px; font-size:13px }
+.badge { font-size:12px; font-weight:550; display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:6px;
+  color:var(--muted); background:var(--subtle); white-space:nowrap }
+.demo { border:1px solid var(--line); background:var(--paper); font-weight:500 }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); min-width:0 }
+.summary { display:grid; grid-template-columns:minmax(0,1.25fr) 1fr; padding:22px 24px; gap:26px; align-items:center; margin-bottom:20px }
+.pickers { display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center }
+.picker { min-width:0 }
+.picker select { appearance:none; display:block; width:100%; font-size:15px; padding:5px 23px 5px 0; font-weight:600; border:0; background:transparent; text-overflow:ellipsis }
+.pick { position:relative; background:var(--paper) }
+.pick svg { position:absolute; right:2px; top:8px; pointer-events:none; color:var(--muted) }
+.letter { display:inline-block; text-align:center; background:var(--quiet); color:var(--ink); border-radius:4px; font-size:11px; font-weight:700; width:19px; line-height:19px }
+.letter.b { background:var(--wash); color:var(--accent) }
+.metrics { padding-left:26px; border-left:1px solid var(--line); min-width:0 }
+.numbers { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--muted) }
+.numbers b { display:block; font-size:25px; font-weight:620; line-height:1.3; font-variant-numeric:tabular-nums; margin-bottom:3px }
+.bar { margin-top:13px; display:flex; gap:3px; height:7px; overflow:hidden; border-radius:4px }
+.bar i { background:currentColor; border-radius:2px }
+.bar .same { color:var(--quiet) }
+.added,.low { color:var(--green) }
+.changed,.info { color:var(--accent) }
+.removed,.critical,.high { color:var(--red) }
+.partial,.medium { color:var(--amber) }
+.badge.added,.badge.low { background:var(--mint) }
+.badge.changed,.badge.info { background:var(--wash) }
+.badge.removed,.badge.critical,.badge.high { background:var(--pink) }
+.badge.partial,.badge.medium { background:var(--sand) }
+.badge.partial,.badge.same { white-space:normal }
+.workspace { display:grid; grid-template-columns:minmax(0,1.52fr) minmax(360px,1fr); gap:20px; align-items:start }
+.block { padding:19px 21px }
+.list .block { flex-wrap:wrap }
+.search { background:var(--subtle); padding:7px 10px; border-radius:7px; border:1px solid var(--line); color:var(--muted); gap:7px }
+.search input { width:158px; background:none; border:none; font-size:13px; color:var(--ink); outline:none }
+.search:focus-within { outline:2px solid var(--blue) }
+.filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 20px 16px }
+.filters button { box-shadow:none; font-size:12px; padding:4px 10px; border-radius:7px; font-weight:500; color:var(--muted) }
+.filters button.active { background:var(--wash); color:var(--accent); border-color:var(--wash); font-weight:650 }
+.tableHead,.record { display:grid; grid-template-columns:minmax(0,1fr) minmax(125px,25%) 16px; width:100%; padding:0 20px; align-items:center; gap:10px; justify-items:start }
+.tableHead { background:var(--subtle); padding-block:9px; font-size:12px; color:var(--muted); border-block:1px solid var(--line); font-weight:550 }
+.record { padding-block:15px; color:var(--ink); text-align:left; border:0; border-radius:0; border-bottom:1px solid var(--line); box-shadow:none; font-weight:500 }
+.record:last-child { border-bottom:0; border-radius:0 0 14px 14px }
+.record svg { color:var(--muted); width:15px }
+.record[aria-pressed=true] { background:var(--wash); box-shadow:inset 3px 0 var(--blue) }
+.record[aria-pressed=true] svg { color:var(--blue) }
+.route { display:flex; align-items:center; gap:12px; min-width:0; flex-wrap:wrap }
+.method { font:bold 11px/22px monospace; border-radius:5px; background:var(--quiet); text-align:center; padding:0 5px; min-width:50px }
+.get { color:var(--accent); background:var(--wash) }
+.post { color:var(--green); background:var(--mint) }
+.delete { color:var(--red); background:var(--pink) }
+.patch,.put { color:var(--amber); background:var(--sand) }
+.route code { font-size:14px; font-weight:530 }
+.detail { overflow:hidden; scroll-margin-top:12px }
+.detail .block + .block { border-top:1px solid var(--line) }
+.detail .route { margin-top:16px }
+.detail .route code { font-weight:650; font-size:16px }
+.detail p { font-size:13px; margin-top:9px; color:var(--muted) }
+.change { margin-top:12px; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--subtle); font-size:13px }
+.change .flex { gap:7px; flex-wrap:wrap }
+.change .between + .flex { margin-top:8px }
+.change code { font-size:13px; font-weight:600 }
+.chip { font-size:12px; padding:3px 8px; border-radius:4px; background:var(--paper); border:1px solid var(--line) }
+.source { background:var(--subtle); border-top:1px solid var(--line); padding:16px 20px }
+.source h3 { margin-bottom:8px }
+button.sourceLink { padding:6px 0; display:flex; font-size:12px; color:var(--accent); max-width:100%; flex-wrap:wrap }
+.sourceLink svg { width:14px }
+.sourceLink + small { display:block; margin-top:5px }
+dialog .change { overflow-wrap:anywhere }
+#inspector { min-width:0 }
+#inspector .route code { overflow-wrap:anywhere }
+.source .flex { font-size:12px; color:var(--muted); gap:7px; margin:6px 0; flex-wrap:wrap }
+.source code { color:var(--ink); font-size:12px }
+.note { display:flex; align-items:flex-start; color:var(--muted); font-size:13px; gap:9px; margin:16px 0; line-height:1.6 }
+.note svg { margin-top:2px }
+.empty { text-align:center; padding:38px 22px }
+.empty p { color:var(--muted); max-width:52ch; margin:8px auto 18px }
+.empty svg { color:var(--blue) }
+.history { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:14px; margin-top:16px }
+.history h2 { margin:14px 0 4px }
+.history .actions { margin-top:16px; flex-wrap:wrap }
+.history button { font-size:13px; padding:7px 10px }
+footer { padding:20px 0 32px; margin-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); flex-wrap:wrap }
+dialog { background:var(--paper); border:1px solid var(--line); border-radius:16px; width:min(490px,94%); color:var(--ink); padding:22px }
+dialog::backdrop { background:#0e182b66 }
+dialog p { color:var(--muted); margin:14px 0; line-height:1.65 }
+dialog .actions { flex-wrap:wrap; margin-top:18px }
+#alert { background:var(--pink); color:var(--red); margin:14px 0; padding:12px; border-radius:7px }
+#alert:empty,#printout,.back { display:none }
+.pages { padding:10px 18px; border-top:1px solid var(--line); flex-wrap:wrap }
+@keyframes enter { from { opacity:.3; transform:translateY(4px) } to { opacity:1; transform:none } }
+@media(prefers-reduced-motion:no-preference) { .detail,dialog[open],.summary { animation:enter .2s ease-out } }
+@media(prefers-reduced-motion:reduce) { * { transition:none!important } }
+@media(max-width:1020px) {
+  .summary { grid-template-columns:1fr; gap:16px }
+  .metrics { border:0; border-top:1px solid var(--line); padding:12px 0 0 }
+  header .wrap { gap:14px }
+  nav button.flat { padding:0 8px }
+  .workspace { grid-template-columns:minmax(0,1fr) minmax(330px,.86fr); gap:12px }
+}
+@media(max-width:860px) {
+  header .wrap { flex-wrap:wrap; padding-top:10px; gap:6px }
+  nav { order:3; height:46px; width:100%; justify-content:space-between }
+  .workspace { grid-template-columns:100% }
+  .back { display:inline-flex }
+  .title { margin:21px 0 16px }
+  .online { display:none }
+  .detail .route { margin-top:10px }
+}
+@media(max-width:540px) {
+  body { font-size:13px }
+  .wrap { width:92% }
+  .brand { font-size:18px }
+  .actions { gap:6px }
+  .title .actions { width:100% }
+  .title .actions button { flex:1 }
+  h1 { font-size:23px }
+  .title p { font-size:12px }
+  nav button.flat { font-size:12px; padding:0 3px; gap:4px }
+  nav button svg { display:none }
+  .block,.summary { padding:14px }
+  .pickers { gap:7px }
+  .picker select { font-size:13px; padding-right:15px }
+  .picker small { font-size:11px }
+  .picker .flex { gap:5px }
+  .numbers { font-size:11px; gap:7px; flex-wrap:wrap }
+  .numbers:has(> :nth-child(3):last-child) { display:grid; grid-template-columns:repeat(3,1fr); overflow-wrap:anywhere }
+  .numbers:has(> :nth-child(5)) { display:grid; grid-template-columns:repeat(3,1fr) }
+  .numbers b { font-size:21px }
+  .filters { gap:5px; margin:0 14px 13px }
+  .filters button { padding:4px 7px }
+  .search input { width:104px }
+  .record,.tableHead { grid-template-columns:minmax(0,1fr) 104px 13px; gap:5px; padding-inline:12px }
+  .record .badge { font-size:11px; padding:3px 6px; gap:4px }
+  .record .route { flex-direction:column; align-items:flex-start; gap:3px }
+  .route code { font-size:12px }
+  .record { padding-block:10px }
+  .source { padding:14px }
+  .chip { overflow-wrap:anywhere }
+  .history { grid-template-columns:1fr }
+}
+@media print {
+  @page { margin:15mm }
+  body { color:#111; background:white; font-size:11pt }
+  body > :not(#printout) { display:none!important }
+  #printout { display:block; overflow-wrap:anywhere }
+  #printout h2 { margin-top:18pt; break-after:avoid }
+  #printout h2 + p { break-after:avoid }
+  #printout article { border-top:1px solid #ccc; padding:9pt 0; break-inside:avoid }
+  #printout p { margin:6pt 0 }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap between">
+  <div class="brand">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M1 31 15 5h7L9 31zM19 15l5-9 12 25h-8zM11 31l4-8h7l4 8z"/></svg>
+    APIHunter
+  </div>
+  <nav id="tabs"></nav>
+  <div class="actions">
+    <span class="online flex"><i class="dot"></i><span id="offline"></span></span>
+    <button class="flat" id="language"></button>
+    <button class="flat icon" id="theme"></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="alert" role="alert"></div>
+  <div class="title">
+    <div><div class="group"><h1 id="heading"></h1><span class="badge demo" id="tag"></span></div><p id="subtitle"></p></div>
+    <div class="actions">
+      <button id="export"></button><button id="import" class="primary"></button>
+    </div>
+  </div>
+  <div id="content"></div>
+  <footer class="between"><span>APIHunter 2.0 · Offline</span><button class="flat" id="guide"></button></footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<section id="printout"></section>
+<input hidden type="file" id="files" accept=".json,.sarif,application/json" multiple>
+<script>
+"use strict";
+// Normalize just the fields used by the viewer. Raw input never reaches the DOM.
+const methods = ["get","head","post","put","patch","delete","options","trace"];
+const kinds = ["string","number","integer","boolean","object","array","null"];
+const levels = ["critical","high","medium","low","info"];
+const categories = new Map([
+  ["headers",["Заголовки ответа","Response headers"]],
+  ["response_headers",["Заголовки ответа","Response headers"]],
+  ["spec_security",["Описание OpenAPI","OpenAPI description"]],
+  ["auth",["Аутентификация","Authentication"]],
+  ["cors",["Политика CORS","CORS policy"]],
+  ["rate_limit",["Ограничение частоты","Rate limits"]],
+  ["info_leak",["Содержимое ответа","Response content"]],
+  ["injection",["Обработка ввода","Input handling"]],
+  ["idor",["Доступ к объектам","Object access"]]
+]);
+const isRecord = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const has = (object, key) => Object.hasOwn(object, key);
+const check = (condition, reason = "format") => { if (!condition) throw new Error(reason); };
+
+function validateTree(data) {
+  let nodes = 0;
+  function visit(item, depth) {
+    check(++nodes <= 65000 && depth <= 38, "limit");
+    if (item && typeof item === "object") {
+      for (const value of Object.values(item)) visit(value, depth + 1);
+    }
+  }
+  visit(data, 0);
+}
+
+function normalizeSpec(data) {
+  check(typeof data.openapi === "string" && /^3\.[01]\.\d+$/.test(data.openapi));
+  check(isRecord(data.paths) && Object.keys(data.paths).length <= 1000);
+  const operations = new Map();
+  let incomplete = false;
+  let total = 0;
+  let pathIndex = 0;
+  function parameters(list = [], inherited = false) {
+    check(Array.isArray(list) && list.length <= 100, "parameters");
+    const fields = new Map();
+    let partial = false;
+    for (let [index,field] of list.entries()) {
+      check(isRecord(field), "parameters");
+      if (has(field,"$ref")) {
+        const match = typeof field.$ref === "string" && /^#\/components\/parameters\/([A-Za-z0-9_.-]+)$/.exec(field.$ref);
+        const table = data.components?.parameters;
+        if (!match || !isRecord(table) || !has(table,match[1]) || !isRecord(table[match[1]]) || has(table[match[1]],"$ref")) {
+          partial = true;
+          continue;
+        }
+        field = table[match[1]];
+      }
+      check(["path","query","cookie","header"].includes(field.in), "parameters");
+      check(typeof field.name === "string" && field.name.length > 0 && field.name.length <= 180, "parameters");
+      check(field.required === undefined || typeof field.required === "boolean","parameters");
+      const key = field.in + "/" + (field.in === "header" ? field.name.toLowerCase() : field.name);
+      check(!fields.has(key),"parameters");
+      const type = field.schema?.type;
+      if (!kinds.includes(type) || has(field.schema || {}, "$ref")) partial = true;
+      fields.set(key, {type:kinds.includes(type) ? type : "?", required:field.required === true, inherited, index});
+    }
+    return {fields,partial};
+  }
+  for (const [path, item] of Object.entries(data.paths)) {
+    pathIndex++;
+    if (path.startsWith("x-")) continue;
+    check(path.startsWith("/") && path.length <= 512 && isRecord(item));
+    if (has(item,"$ref") || !methods.some(method=>has(item,method))) incomplete = true;
+    const common = parameters(item.parameters,true);
+    for (const method of methods) {
+      if (!has(item,method)) continue;
+      const operation = item[method];
+      check(isRecord(operation) && operations.size < 1000);
+      const local = parameters(operation.parameters);
+      const fields = new Map([...common.fields,...local.fields]);
+      total += fields.size;
+      check(total <= 6000, "limit");
+      const responses = operation.responses;
+      check(responses === undefined || isRecord(responses));
+      const codes = Object.keys(responses || {}).filter(code => /^(default|[1-5](\d\d|XX))$/.test(code)).sort();
+      const partial = common.partial || local.partial || has(item,"$ref") || has(operation,"$ref") || !codes.length;
+      operations.set(method+" "+path, {method,path,pathIndex,fields,codes,partial});
+    }
+  }
+  return {kind:"spec", operations, incomplete, version:data.openapi.split(".").slice(0,2).join(".")};
+}
+
+function normalizeSarif(data) {
+  check(data.version === "2.1.0" && Array.isArray(data.runs) && data.runs.length <= 50);
+  const results = [];
+  data.runs.forEach((run, runIndex) => {
+    check(isRecord(run) && isRecord(run.tool?.driver) && Array.isArray(run.results));
+    run.results.forEach((result, resultIndex) => {
+      check(isRecord(result) && isRecord(result.message) && results.length < 1500);
+      const props = result.properties || {};
+      check(isRecord(props));
+      const severity = levels.includes(props.severity) ? props.severity : "unknown";
+      const confidence = ["high","medium","low"].includes(props.confidence) ? props.confidence : "unknown";
+      const evidence = typeof props.evidence === "string" && props.evidence.trim().length > 0;
+      const category = categories.has(props.check_type) ? props.check_type : null;
+      results.push({category,severity,confidence,evidence,runIndex,resultIndex,
+        location:typeof result.locations?.[0]?.physicalLocation?.artifactLocation?.uri === "string"});
+    });
+  });
+  return {kind:"sarif",results};
+}
+
+async function parseFile(file) {
+  check(file.size > 0 && file.size <= 2*1024*1024,"limit");
+  const data = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer()));
+  check(isRecord(data));
+  validateTree(data);
+  return has(data,"openapi") ? normalizeSpec(data) : normalizeSarif(data);
+}
+
+function changesFor(left, right) {
+  const changes = [];
+  if (!left || !right) return changes;
+  for (const key of new Set([...left.fields.keys(),...right.fields.keys()])) {
+    const a = left.fields.get(key);
+    const b = right.fields.get(key);
+    if (!a || !b || a.type !== b.type || a.required !== b.required) {
+      changes.push({key,a,b});
+    }
+  }
+  if (left.codes.join() !== right.codes.join()) changes.push({codes:true,a:left.codes,b:right.codes});
+  return changes;
+}
+
+function compare(a,b) {
+  if (!b) return [];
+  const keys = new Set([...(a?.operations.keys() || []),...b.operations.keys()]);
+  const result = [];
+  for (const key of keys) {
+    const left = a?.operations.get(key);
+    const right = b.operations.get(key);
+    const changes = changesFor(left,right);
+    const partial = !!(a?.incomplete || b.incomplete || left?.partial || right?.partial);
+    let status = "present";
+    if (a) {
+      if (partial) status = "partial";
+      else if (!left) status = "added";
+      else if (!right) status = "removed";
+      else status = changes.length ? "changed" : "same";
+    }
+    result.push({key,left,right,changes,partial,status});
+  }
+  const order = ["changed","added","removed","partial","same","present"];
+  return result.sort((x,y) => order.indexOf(x.status)-order.indexOf(y.status));
+}
+
+function demoDocuments() {
+  function parameter(name,type,required=false) {
+    return {name,in:"query",required,schema:{type}};
+  }
+  function endpoint(parameters=[],codes=["200"]) {
+    return {parameters,responses:Object.fromEntries(codes.map(code => [code,{description:"Demo"}]))};
+  }
+  function catalog(current) {
+    const paths = {
+      "/books":{get:endpoint(current ? [parameter("limit","integer",true),parameter("cursor","string")] :
+        [parameter("limit","integer"),parameter("page","integer")]),post:endpoint([],["201"])},
+      "/books/{id}":{get:endpoint([],current ? ["200","404"] : ["200"]),patch:endpoint()},
+      "/authors":{get:endpoint()},
+      "/collections":{get:endpoint(),post:endpoint([],["201"])},
+      "/collections/{id}":{delete:endpoint([],["204"])},
+      "/categories":{get:endpoint()}
+    };
+    for (const path of ["/books/{id}","/collections/{id}"]) {
+      paths[path].parameters = [{name:"id",in:"path",required:true,schema:{type:"string"}}];
+    }
+    if (current) {
+      paths["/editions"] = {get:endpoint()};
+      paths["/reservations"] = {post:endpoint([],["201"])};
+    } else paths["/archive"] = {get:endpoint()};
+    return normalizeSpec({openapi:"3.1.0",paths});
+  }
+  const observations = [
+    {severity:"info",confidence:"high",evidence:"Fixture header"},
+    {severity:"low",confidence:"medium",evidence:"Fixture schema"},
+    {severity:"info",confidence:"low"}
+  ];
+  const sarif = normalizeSarif({version:"2.1.0",runs:[{tool:{driver:{name:"APIHunter"}},
+    results:observations.map(properties=>({message:{text:"Example"},properties}))}]});
+  return [catalog(false),catalog(true),sarif];
+}
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls="", ...children) => {
+  const element = document.createElement(tag);
+  element.className = cls;
+  element.append(...children);
+  return element;
+};
+const paths = {
+  compare:"M3 7h17l-4-4M21 17H4l4 4",
+  findings:"M5 2h10l5 5v15H5z M14 2v6h6 M9 12h7 M9 16h5",
+  docs:"M3 5h7l2 3h9v12H3z M3 11h18",
+  upload:"M12 16V3 M7 8l5-5 5 5 M4 15v5h16v-5",
+  save:"M12 3v13 M7 11l5 5 5-5 M4 16v5h16v-5",
+  down:"M6 9l6 6 6-6",right:"M9 6l6 6-6 6",back:"M15 6l-6 6 6 6",
+  moon:"M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z",
+  sun:"M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12 1v2 M12 21v2 M1 12h2 M21 12h2 M4 4l1.5 1.5 M18.5 18.5L20 20 M4 20l1.5-1.5 M18.5 5.5L20 4",
+  search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0 M15 15l6 6",
+  info:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v5 M12 7v.5",
+  close:"M6 6l12 12 M6 18L18 6",arrow:"M3 12h18l-5-5 M21 12l-5 5",
+  link:"M9 15l6-6 M10 7l2-2a5 5 0 0 1 7 7l-2 2 M14 17l-2 2a5 5 0 0 1-7-7l2-2"
+};
+function icon(key) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("aria-hidden","true");
+  const path = document.createElementNS(svg.namespaceURI,"path");
+  path.setAttribute("d",paths[key]);
+  svg.append(path);
+  return svg;
+}
+function button(text, action, cls="", symbol="") {
+  const b = el("button",cls);
+  if (symbol) b.append(icon(symbol));
+  if (text) b.append(text);
+  b.onclick = action;
+  return b;
+}
+function iconButton(symbol,title,action) {
+  const b = button("",action,"icon",symbol);
+  b.title = title;
+  b.setAttribute("aria-label",title);
+  return b;
+}
+let en = false;
+const t = (ru,english) => en ? english : ru;
+const small = text => el("small","",text);
+const note = text => el("div","note",icon("info"),el("span","",text));
+const statuses = () => ({
+  added:t("Добавлено","Added"), removed:t("Удалено","Removed"), changed:t("Изменено","Changed"),
+  partial:t("Частично","Partial"), same:t("Без изменений","Unchanged"), present:t("В снимке","Present"),
+  high:t("Высокая","High"), medium:t("Средняя","Medium"), low:t("Низкая","Low"),
+  critical:t("Критическая","Critical"), info:t("Справочно","Info"), unknown:t("Нет оценки","Unrated")
+});
+function badge(status) {
+  return el("span","badge "+status,el("i","dot"),statuses()[status]);
+}
+const docs = [];
+let demo = false;
+let tab = "compare";
+let before, after, report;
+let items = [];
+let selected, filter, query, page;
+let activeImport = false;
+const aliases = new Map();
+
+function alias(key) {
+  if (!aliases.has(key)) aliases.set(key,aliases.size+1);
+  return "#" + String(aliases.get(key)).padStart(2,"0");
+}
+function docName(doc) {
+  if (demo) return ["Library 1.4","Library 1.5","Library · SARIF"][docs.indexOf(doc)];
+  return (doc.kind === "spec" ? "OpenAPI " : "SARIF ") + "№" + (docs.indexOf(doc)+1);
+}
+function countText(doc) {
+  return doc.kind === "spec" ? t("Операций","Operations")+" · "+doc.operations.size :
+    t("Записей","Results")+" · "+doc.results.length;
+}
+function routeName(item) {
+  const operation = item.right || item.left;
+  return demo ? operation.path : t("Путь ","Path ")+alias("path:"+operation.path);
+}
+function route(item) {
+  const method = (item.right || item.left).method;
+  return el("div","route",el("span","method "+method,method.toUpperCase()),el("code","",routeName(item)));
+}
+function findingName(item) {
+  if (demo) return [
+    t("Заголовок сервера","Server header"),t("Описание схемы","Schema description"),t("Версия каталога","Catalog version")
+  ][item.resultIndex];
+  if (item.category) return t(...categories.get(item.category));
+  return t("Запись ","Result ")+(item.runIndex+1)+"."+(item.resultIndex+1);
+}
+function findingRef(item) {
+  return "runs["+item.runIndex+"].results["+item.resultIndex+"]";
+}
+function position(op) {
+  return "paths[" + op.pathIndex + "] · " + op.method.toUpperCase();
+}
+function resetDocuments(list, isDemo) {
+  docs.length = 0;
+  aliases.clear();
+  $("alert").textContent = "";
+  demo = isDemo;
+  before = after = report = undefined;
+  addDocuments(list);
+}
+function addDocuments(list) {
+  for (const doc of list) {
+    docs.push(doc);
+    if (doc.kind === "spec") {
+      before = after;
+      after = doc;
+      for (const op of doc.operations.values()) {
+        alias("path:"+op.path);
+        for (const key of op.fields.keys()) alias("field:"+key);
+      }
+    } else report = doc;
+  }
+  navigate(list.length && list.every(doc=>doc.kind==="sarif") ? "findings" : "compare");
+}
+function navigate(next) {
+  tab = next;
+  filter = "all";
+  query = "";
+  page = 0;
+  selected = undefined;
+  render();
+}
+function render() {
+  document.documentElement.lang = en ? "en" : "ru";
+  const dark = document.documentElement.classList.contains("dark");
+  $("theme").replaceChildren(icon(dark ? "sun" : "moon"));
+  $("theme").title = dark ? t("Светлая тема","Light mode") : t("Тёмная тема","Dark mode");
+  $("theme").setAttribute("aria-label",$("theme").title);
+  $("language").textContent = en ? "RU" : "EN";
+  $("offline").textContent = t("Локально","Offline");
+  const tabs = {compare:t("Сравнение","Compare"),findings:t("Наблюдения","Observations"),docs:t("Документы","Documents")};
+  $("tabs").replaceChildren();
+  for (const [id,title] of Object.entries(tabs)) {
+    const b = button(title,()=>navigate(id),"flat "+(id===tab?"active":""),id);
+    if (id === tab) b.setAttribute("aria-current","page");
+    if (id !== "compare") b.append(el("span","count",id === "docs" ? docs.length : report?.results.length || 0));
+    $("tabs").append(b);
+  }
+  $("heading").textContent = {
+    compare:t("Сравнение OpenAPI","OpenAPI comparison"),
+    findings:t("Наблюдения SARIF","SARIF observations"),docs:t("Документы","Documents")
+  }[tab];
+  $("tag").textContent = demo ? t("Демо","Demo") : t("Локально","Offline");
+  $("subtitle").textContent = demo ? t("Библиотека · Синтетические данные","Library · Synthetic data") :
+    t("Файлы хранятся в памяти вкладки. Пути и имена параметров заменены псевдонимами.","Files stay in this tab. Paths and parameter names use aliases.");
+  $("export").replaceChildren(icon("save"),t("Экспорт","Export"));
+  $("export").disabled = !docs.length;
+  $("import").replaceChildren(icon("upload"),t("Импорт","Import"));
+  $("guide").replaceChildren(icon("info"),t("Форматы и ограничения","Formats and limits"));
+  const main = $("content");
+  main.replaceChildren();
+  if (tab === "docs") return renderHistory(main);
+  const observations = tab === "findings";
+  const doc = observations ? report : after;
+  if (!doc) {
+    main.append(empty(observations ? t("Откройте отчёт SARIF","Open a SARIF report") : t("Откройте снимок OpenAPI","Open an OpenAPI snapshot"),
+      observations ? t("Выберите локальный файл SARIF 2.1.0 с результатами.","Select a local SARIF 2.1.0 file with results.") :
+        t("Для сравнения нужны два файла OpenAPI JSON. Можно начать с одного.","Compare two OpenAPI JSON files, or start with one."),
+      button(t("Открыть демо","Load demo"),showDemo)));
+    return;
+  }
+  items = observations ? report.results : compare(before,after);
+  const pickers = el("div", observations ? "" : "pickers");
+  if (observations) {
+    pickers.append(picker(report,"S",t("Источник","Source"),d=>{report=d;}));
+  } else {
+    const swap = iconButton("compare",t("Поменять местами","Swap snapshots"),()=>{
+      [before,after]=[after,before];
+      navigate(tab);
+    });
+    swap.disabled = !before;
+    pickers.append(picker(before,"A",t("Исходный","Baseline"),d=>{before=d;}),swap,
+      picker(after,"B",t("Текущий","Current"),d=>{after=d;}));
+  }
+  main.append(el("section","panel summary",pickers,metrics()));
+  if (!items.length) {
+    main.append(empty(t("Нет записей","No records"),t("В выбранных документах нет доступных записей. Проверьте полноту экспорта.","No records in the selected documents. Check export completeness.")));
+  } else {
+    const search = el("input");
+    search.type = "search";
+    search.id = "search";
+    search.placeholder = t("Поиск","Search");
+    search.setAttribute("aria-label",observations ? t("Поиск по записям","Search results") : t("Поиск операций","Search operations"));
+    search.value = query;
+    search.oninput = () => { query=search.value; page=0; renderList(); };
+    const toolbar = el("div","between block",el("h2","",observations ? t("Записи","Results") : t("Операции","Operations")),
+      el("label","search flex",icon("search"),search));
+    const filters = el("div","filters");
+    const states = new Set(items.map(statusOf));
+    for (const key of ["all",...Object.keys(statuses()).filter(k=>states.has(k))]) {
+      const b = button(key === "all" ? t("Все","All") : statuses()[key],()=>{
+        filter=key; page=0; renderList();
+      });
+      b.dataset.filter = key;
+      filters.append(b);
+    }
+    const list = el("section","panel list",toolbar,filters,el("div"));
+    list.id = "list";
+    list.lastChild.id = "rows";
+    const aside = el("aside");
+    aside.id = "inspector";
+    main.append(el("div","workspace",list,aside));
+    renderList();
+  }
+  if (!observations && (before?.incomplete || after?.incomplete)) {
+    main.append(note(t("Есть ссылки на пути, которые не удалось сопоставить. Список операций может быть неполным.",
+      "Some path references were skipped. The operation list may be incomplete.")));
+  }
+  main.append(note(limitText(observations)));
+}
+function limitText(sarif) {
+  return sarif ? t("Серьёзность и уверенность указаны автором отчёта. Наличие доказательства в файле само по себе не подтверждает уязвимость.",
+    "Severity and confidence come from the report. Evidence in the file alone cannot establish a vulnerability.") :
+    t("Сравниваются методы, пути, параметры и коды ответов. Удаление означает отсутствие в выбранном снимке. Проверьте полноту обоих файлов.",
+    "Compares methods, paths, parameters and response codes. Removed means absent from the selected snapshot. Check both files for completeness.");
+}
+function empty(title,description,action) {
+  const block = el("div","panel empty",el("h2","",title),el("p","",description));
+  if (action) block.append(action);
+  return block;
+}
+function picker(active,letter,title,change) {
+  const select = el("select");
+  select.setAttribute("aria-label",title);
+  const choices = docs.filter(d=>d.kind===(letter==="S"?"sarif":"spec"));
+  if (letter==="A") select.add(new Option(t("Не выбран","None"),"none"));
+  choices.forEach((doc,i)=>{
+    const option = new Option(docName(doc),String(i));
+    option.disabled = letter==="A" && doc===after;
+    select.add(option);
+  });
+  select.value = active ? String(choices.indexOf(active)) : "none";
+  select.onchange = ()=>{
+    const doc = choices[select.value];
+    if (letter==="B" && doc===before) before=after;
+    change(doc);
+    navigate(tab);
+  };
+  return el("div","picker",el("div","flex",el("span","letter "+(letter==="B"?"b":""),letter),small(title)),
+    el("div","pick",select,icon("down")),small(active ? countText(active) : t("Один снимок","Single snapshot")));
+}
+const statusOf = item => item.status || item.severity;
+function metrics() {
+  const numbers = el("div","numbers");
+  const bar = el("div","bar");
+  function addMetric(text,count,key,includeInBar=true) {
+    numbers.append(el("div","",el("b",key,count),text));
+    if (count && includeInBar) {
+      const segment = el("i",key);
+      segment.style.flex = count;
+      bar.append(segment);
+    }
+  }
+  const count = status => items.filter(row=>statusOf(row)===status).length;
+  if (tab==="findings") {
+    const withEvidence = items.filter(i=>i.evidence).length;
+    addMetric(t("С доказательством","With evidence"),withEvidence,"added");
+    addMetric(t("Без доказательств","No evidence"),items.length-withEvidence,"partial");
+    addMetric(t("Высокая уверенность","High confidence"),items.filter(i=>i.confidence==="high").length,"changed",false);
+  } else if (!before) {
+    for (const method of methods) {
+      const n = items.filter(i=>i.right.method===method).length;
+      if (n) addMetric(method.toUpperCase(),n,"changed");
+    }
+  } else {
+    for (const key of ["added","changed","removed","same","partial"]) {
+      if (key!=="partial" || count(key)) addMetric(statuses()[key],count(key),key);
+    }
+  }
+  if (numbers.childElementCount > 4) numbers.style.flexWrap = "wrap";
+  return el("div","metrics",numbers,bar);
+}
+
+function renderList() {
+  const observations = tab==="findings";
+  const rows = $("rows");
+  rows.replaceChildren();
+  for (const btn of document.querySelectorAll("[data-filter]")) {
+    const current = btn.dataset.filter===filter;
+    btn.classList.toggle("active",current);
+    btn.setAttribute("aria-pressed",current);
+  }
+  const labels = statuses();
+  const matches = items.filter(item=>{
+    if (filter!=="all" && statusOf(item)!==filter) return false;
+    const display = observations ? findingName(item)+" "+labels[item.confidence]+" "+findingRef(item) :
+      (item.right || item.left).method+" "+routeName(item);
+    return display.toLowerCase().includes(query.trim().toLowerCase());
+  });
+  const pageSize = 10;
+  const subset = matches.slice(page*pageSize,(page+1)*pageSize);
+  $("inspector").replaceChildren();
+  if (!subset.length) {
+    rows.append(empty(t("Совпадений нет","No matches"),t("Измените запрос или фильтр.","Try another term or filter."),
+      button(t("Сбросить","Reset"),()=>navigate(tab))));
+    return;
+  }
+  if (!subset.includes(selected)) {
+    selected = subset.find(row=>row.key && row.key===selected?.key) || subset[0];
+  }
+  rows.append(el("div","tableHead",el("span","",observations?t("Источник","Source"):t("Метод и путь","Method and path")),
+    el("span","",observations?t("Серьёзность","Severity"):t("Статус","Status"))));
+  for (const item of subset) {
+    const row = button("",()=>{
+      selected = item;
+      for (const b of rows.querySelectorAll(".record")) b.setAttribute("aria-pressed",b===row);
+      renderDetails();
+      if (matchMedia("(max-width:860px)").matches) {
+        $("inspector").firstChild.focus({preventScroll:true});
+        $("inspector").scrollIntoView({block:"start"});
+      }
+    },"record");
+    const label = observations ? el("div","",el("h3","",findingName(item)),small(findingRef(item))) : route(item);
+    row.append(label,badge(statusOf(item)),icon("right"));
+    row.setAttribute("aria-pressed",item===selected);
+    rows.append(row);
+  }
+  if (matches.length>pageSize) {
+    const go = step => {page+=step;renderList();$("list").scrollIntoView();};
+    const prev = iconButton("back",t("Назад","Previous"),()=>go(-1));
+    const next = iconButton("right",t("Далее","Next"),()=>go(1));
+    prev.disabled = page===0;
+    next.disabled = (page+1)*pageSize>=matches.length;
+    rows.append(el("div","pages between",small((page*pageSize+1)+"–"+(page*pageSize+subset.length)+" / "+matches.length),el("div","flex",prev,next)));
+  }
+  renderDetails();
+}
+function parameterName(key) {
+  const location = key.split("/")[0];
+  const name = key.slice(location.length+1);
+  return location+" · "+(demo ? name : alias("field:"+key));
+}
+function signature(value) {
+  if (!value) return "—";
+  if (Array.isArray(value)) return value.join(", ") || "?";
+  return value.type+" · "+(value.required?t("обязательный","required"):t("необязательный","optional"));
+}
+function fieldTitle(change) {
+  return change.codes ? t("Коды ответов","Response codes") : parameterName(change.key);
+}
+function changeBlock(change) {
+  const state = !change.a?"added":!change.b?"removed":"changed";
+  return el("div","change",el("div","between",el("code","",fieldTitle(change)),small(statuses()[state])),
+    el("div","flex",el("span","chip",signature(change.a)),icon("arrow"),el("span","chip",signature(change.b))));
+}
+function sourceLine(doc,positionText) {
+  return el("div","flex",el("span","",docName(doc)),el("code","",positionText));
+}
+function openOperation(doc, op) {
+  showDialog(docName(doc), [], []);
+  const modal = $("modal");
+  modal.append(route({right:op}),el("p","",position(op)+" · "+t("Коды ответов","Response codes")+" · "+signature(op.codes)));
+  modal.append(el("h3","",t("Параметры","Parameters")+" · "+op.fields.size));
+  for (const [key,value] of op.fields) {
+    const origin = (value.inherited ? "path" : op.method) + ".parameters["+value.index+"]";
+    modal.append(el("div","change",el("code","",parameterName(key)),el("div","",signature(value)),small(origin)));
+  }
+  modal.append(note(t("Позиции путей отсчитываются с 1, индексы параметров с 0. Параметры операции имеют приоритет над параметрами пути.",
+    "Path positions start at 1 and parameter indices at 0. Operation parameters override path parameters.")));
+}
+function operationSource(doc, op) {
+  const link = button("",()=>openOperation(doc,op),"flat sourceLink","findings");
+  link.append(el("span","",docName(doc)),el("code","",position(op)),icon("right"));
+  return link;
+}
+function renderDetails() {
+  const item = selected;
+  const card = el("section","panel detail");
+  card.tabIndex = -1;
+  const top = el("div","block");
+  const details = el("div","block");
+  const refs = el("div","source",el("h3","flex",icon("link"),t("Источник","Source")));
+  const back = button(t("К списку","Back"),()=>{
+    const row = document.querySelector('.record[aria-pressed="true"]');
+    row.focus();
+    row.scrollIntoView({block:"center"});
+  },"back flat","back");
+  top.append(back);
+  if (tab==="findings") {
+    top.append(el("h2","",findingName(item)),el("p","",t("Оценка из отчёта","Reported assessment")));
+    for (const [name,key] of [[t("Серьёзность","Severity"),"severity"],[t("Уверенность","Confidence"),"confidence"]]) {
+      top.append(el("div","between change",name,badge(item[key])));
+    }
+    details.append(el("h3","",t("Подтверждающие данные","Evidence")));
+    if (demo) {
+      const explanations = [
+        t("В учебной записи зафиксировано присутствие заголовка Server. Значение заголовка скрыто.","The fixture records a Server header. Its value is hidden."),
+        t("В учебном описании отсутствует пояснение к полю. Значимость зависит от контекста.","A field lacks a description in the fixture. Its importance depends on context."),
+        t("Предположение о версии требует сверки с исходным документом.","The reported version needs confirmation against the source document.")
+      ];
+      details.append(el("p","",explanations[item.resultIndex]));
+    }
+    details.append(el("p","",item.evidence ?
+      t("В файле есть поле evidence. Текст скрыт. Для проверки откройте указанную запись в исходном файле.","An evidence field is present. Text is hidden. Inspect the referenced record in the original file.") :
+      t("Текстовые доказательства не приложены. Оценка требует ручной сверки.","No text evidence supplied. Review the assessment manually.")));
+    refs.append(sourceLine(report,findingRef(item)+(item.evidence?".properties.evidence":"")));
+    if (item.location) refs.append(small(t("Местоположение указано в locations[0].","See locations[0] for the reported location.")));
+  } else {
+    top.append(el("div","between",el("h2","",t("Детали операции","Operation details")),badge(item.status)),route(item));
+    if (item.partial) {
+      top.append(el("p","",t("Часть типов, ссылок или кодов ответов недоступна. Различия ниже относятся только к прочитанным полям.",
+        "Some types, references or response codes are unavailable. Differences cover readable fields only.")));
+    }
+    if (item.changes.length) {
+      details.append(el("h3","",t("Изменения","Changes")+" · "+item.changes.length));
+      for (const change of item.changes) details.append(changeBlock(change));
+    } else {
+      const op = item.right || item.left;
+      details.append(el("h3","",t("Параметры","Parameters")+" · "+op.fields.size));
+      for (const [key,value] of op.fields) {
+        details.append(el("div","change between",el("code","",parameterName(key)),small(signature(value))));
+      }
+      details.append(el("p","",t("Коды ответов","Response codes")+" · "+signature(op.codes)));
+    }
+    if (item.left) refs.append(operationSource(before,item.left));
+    if (item.right) refs.append(operationSource(after,item.right));
+    refs.append(small(t("Позиция пути в объекте paths, начиная с 1. Метод указан рядом.","One-based position within paths, followed by the method.")));
+  }
+  card.append(top,details,refs);
+  $("inspector").replaceChildren(card);
+}
+function renderHistory(main) {
+  const toolbar = el("div","actions",button(t("Загрузить демо","Load demo"),showDemo));
+  if (docs.length) toolbar.append(button(t("Очистить историю","Clear history"),()=>{
+    confirmReset(()=>resetDocuments([],false));
+  }));
+  main.append(toolbar);
+  const grid = el("div","history");
+  docs.forEach((doc,index)=>{
+    const card = el("article","panel block",el("div","between",small(t("Импорт ","Import ")+(index+1)),
+      el("span","badge info",doc.kind==="spec"?"OpenAPI "+doc.version:"SARIF 2.1.0")),el("h2","",docName(doc)),small(countText(doc)));
+    const actions = el("div","actions");
+    if (doc.kind==="spec") {
+      actions.append(button(t("Как исходный","Set baseline"),()=>{
+        if (doc===after) after=before;
+        before=doc; navigate("compare");
+      }),button(t("Как текущий","Set current"),()=>{
+        if (before===doc) before=after;
+        after=doc; navigate("compare");
+      }));
+      actions.firstChild.disabled = !before && doc===after;
+    } else actions.append(button(t("Открыть","Open"),()=>{report=doc;navigate("findings");}));
+    card.append(actions);
+    grid.append(card);
+  });
+  main.append(grid,note(t("Номер документа соответствует порядку импорта. Обновление страницы очищает историю. Время и имена файлов скрыты.",
+    "Document numbers follow import order. Refreshing clears the session. File names and times are hidden.")));
+}
+
+function showDialog(title, paragraphs, actions) {
+  const modal = $("modal");
+  modal.replaceChildren(el("div","between",el("h2","",title),iconButton("close",t("Закрыть","Close"),()=>modal.close())));
+  modal.querySelector("h2").id = "dialogTitle";
+  for (const p of paragraphs) modal.append(el("p","",p));
+  modal.append(el("div","actions",...actions));
+  modal.showModal();
+}
+function confirmReset(action) {
+  showDialog(t("Сбросить историю?","Reset history?"),[t("Все снимки и отчёты этой вкладки будут закрыты.","All snapshots and reports in this tab will close.")],
+    [button(t("Отмена","Cancel"),()=>$("modal").close()),button(t("Продолжить","Continue"),()=>{$("modal").close();action();},"primary")]);
+}
+function showDemo() {
+  const load = ()=>resetDocuments(demoDocuments(),true);
+  if (docs.length && !demo) confirmReset(load);
+  else load();
+}
+function guide(importing) {
+  showDialog(importing ? t("Импорт документов","Import documents") : t("Форматы и ограничения","Formats and limits"),[
+    t("Выберите OpenAPI 3.0 или 3.1 в JSON либо SARIF 2.1.0 с массивом results. До 10 документов за сеанс, до 2 МиБ каждый. Первый импорт заменит демо.",
+      "Select OpenAPI 3.0 or 3.1 JSON or SARIF 2.1.0 with a results array. Up to 10 documents per session, 2 MiB each. The first import replaces the demo."),
+    t("До 1 000 путей и операций, 6 000 параметров или 1 500 наблюдений на файл. Снимки выбираются в порядке импорта. Направление можно поменять.",
+      "Up to 1,000 paths and operations, 6,000 parameters or 1,500 observations per file. Snapshot order follows import order and can be reversed."),
+    t("У параметров учитываются имя, расположение, простой тип и обязательность. Поддержаны прямые ссылки на components.parameters этого файла. Тела, вложенные схемы и внешние ссылки вне сравнения.",
+      "Parameters use name, location, primitive type and required flag. Direct references to local components.parameters are supported. Bodies, nested schemas and external references are outside the comparison."),
+    t("Импортированные пути и параметры получают псевдонимы. Сообщения и доказательства доступны только в исходнике. Номера paths начинаются с 1, индексы SARIF с 0.",
+      "Imported paths and parameters use aliases. Messages and evidence remain in the source file. Path positions start at 1 and SARIF indices at 0.")
+  ],[button(t("Выбрать файлы","Choose files"),()=>{$("modal").close();$("files").click();},"primary","docs")]);
+}
+async function importFiles(event) {
+  const files = [...event.target.files];
+  event.target.value = "";
+  if (!files.length || activeImport) return;
+  activeImport = true;
+  document.querySelector("main").inert = true;
+  document.querySelector("header").inert = true;
+  $("import").disabled = true;
+  $("alert").textContent = "";
+  const pending = [];
+  try {
+    check(files.length+(demo?0:docs.length)<=10,"capacity");
+    for (const file of files) pending.push(await parseFile(file));
+    if (demo) resetDocuments(pending,false);
+    else addDocuments(pending);
+  } catch (error) {
+    const reason = {
+      capacity:t("Допускается до 10 документов. Очистите историю или выберите меньше файлов.","Limit of 10 documents. Clear the session or select fewer files."),
+      limit:t("Превышен лимит размера или сложности документа.","Document size or complexity limit exceeded."),
+      parameters:t("Проверьте имена, расположение и дубликаты параметров.","Check parameter names, locations and duplicates.")
+    }[error.message] || t("Проверьте формат JSON и версию документа.","Check the JSON format and document version.");
+    $("alert").textContent = t("Импорт отменён. ","Import cancelled. ")+(error.message==="capacity"?"":t("Файл ","File ")+(pending.length+1)+". ")+reason;
+    $("alert").scrollIntoView({block:"nearest"});
+  } finally {
+    activeImport = false;
+    document.querySelector("main").inert = false;
+    document.querySelector("header").inert = false;
+    $("import").disabled = false;
+  }
+}
+
+// Build exports from the allowlisted projection, independent of filters and pagination.
+function summary() {
+  const comparisons = compare(before,after).map(item=>{
+    const op = item.right || item.left;
+    return {
+      method:op.method.toUpperCase(),path:routeName(item),status:item.status,
+      baselinePosition:item.left?.pathIndex ?? null,currentPosition:item.right?.pathIndex ?? null,
+      partial:item.partial,
+      changes:item.changes.map(change=>({
+        field:fieldTitle(change),from:signature(change.a),to:signature(change.b)
+      }))
+    };
+  });
+  const results = (report?.results || []).map(row=>({
+    record:findingRef(row),category:row.category,severity:row.severity,confidence:row.confidence,evidencePresent:row.evidence
+  }));
+  return {
+    demo,baseline:before?docName(before):null,current:after?docName(after):null,
+    sarif:report?docName(report):null,comparisons,results,
+    limitations:[limitText(false),limitText(true)]
+  };
+}
+function downloadSummary() {
+  const blob = new Blob([JSON.stringify(summary(),null,2)],{type:"application/json"});
+  const link = el("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "apihunter-summary.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function preparePrint() {
+  const out = $("printout");
+  const data = summary();
+  const names = statuses();
+  out.replaceChildren(el("h1","","APIHunter · "+t("Сводка","Summary")),
+    el("p","",demo ? t("Синтетические данные","Synthetic data") : t("Локальные документы · Псевдонимы","Local documents · Aliases")));
+  if (after) {
+    out.append(el("h2","",[data.baseline,data.current].filter(Boolean).join(" → ")),el("p","",data.limitations[0]));
+    out.append(el("p","",t("Позиции в paths отсчитываются с 1.","Positions in paths start at 1.")));
+    for (const row of data.comparisons) {
+      const entry = el("article","",el("b","",row.method+" "+row.path+" · "+names[row.status]),
+        el("p","","paths · "+(before?(row.baselinePosition??"—")+" → ":"")+(row.currentPosition??"—")));
+      if (row.partial) entry.append(el("p","",t("Неполные данные","Incomplete data")));
+      for (const c of row.changes) entry.append(el("p","",c.field+" · "+c.from+" → "+c.to));
+      out.append(entry);
+    }
+  }
+  if (report) {
+    out.append(el("h2","",data.sarif),el("p","",data.limitations[1]));
+    for (const row of data.results) {
+      out.append(el("article","",el("b","",row.record+(row.category ? " · "+t(...categories.get(row.category)) : "")),
+        el("p","",t("Серьёзность · ","Severity · ")+names[row.severity]),
+        el("p","",t("Уверенность · ","Confidence · ")+names[row.confidence]),
+        el("p","",row.evidencePresent?t("Есть доказательство","Evidence present"):t("Нет доказательства","Evidence absent"))));
+    }
+  }
+}
+$("theme").onclick = ()=>{document.documentElement.classList.toggle("dark");render();};
+$("language").onclick = ()=>{en=!en;$("alert").textContent="";render();};
+$("guide").onclick = ()=>guide(false);
+$("import").onclick = ()=>guide(true);
+$("files").onchange = importFiles;
+$("export").onclick = ()=>showDialog(t("Экспорт сводки","Export summary"),[
+  [before,after,report].filter(Boolean).map(docName).join(" · "),
+  t("В сводку входят все строки выбранных документов, включая скрытые фильтрами. Текст сообщений, значения и исходные имена из файлов исключены.",
+    "Includes all rows of the selected documents, even those hidden by filters. Messages, values and original names from imports are omitted."),
+  t("Для PDF отключите колонтитулы браузера, чтобы скрыть локальный путь.","Disable browser headers and footers to keep the local path out of the PDF.")
+],[
+  button(t("Скачать JSON","Save JSON"),()=>{$("modal").close();downloadSummary();},"","save"),
+  button(t("Печать / PDF","Print / PDF"),()=>{$("modal").close();window.print();},"primary")
+]);
+window.addEventListener("beforeprint",preparePrint);
+window.addEventListener("afterprint",()=>$("printout").replaceChildren());
+showDemo();
+</script>
+</body>
+</html>

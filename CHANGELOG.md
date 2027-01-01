@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] · Local candidate
+
+- Add a self-contained offline viewer for local OpenAPI 3.0/3.1 JSON and SARIF 2.1.0 reports. Compare operations, parameters and response codes with references to their source records.
+- Include a synthetic demo, Russian and English labels, light and dark themes, and a summary export in JSON or printable PDF.
+- Replace imported paths and parameter names with session aliases. Evidence text stays in the original files. Confidence in SARIF comes from the exporter.
+- Limit history to ten files per tab. Request bodies, nested schemas and external references fall outside the comparison.
+
 ## [1.2.1] - 2026-09-07
 
 ### Fixed

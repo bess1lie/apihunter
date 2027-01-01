@@ -1,6 +1,6 @@
 [project]
 name = "apihunter-bess1lie"
-version = "1.2.1"
+version = "2.0.0"
 description = "REST API security testing CLI — OpenAPI discovery, auth analysis, security heuristics (detection-only)"
 authors = [
     { name = "bess1lie", email = "bess1iework@gmail.com" },
@@ -42,7 +42,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/bess1lie/apihunter"
 Repository = "https://github.com/bess1lie/apihunter"
-Documentation = "https://github.com/bess1lie/apihunter#quick-start"
+Documentation = "https://github.com/bess1lie/apihunter/blob/main/README.md"
 Changelog = "https://github.com/bess1lie/apihunter/blob/main/CHANGELOG.md"
 Issues = "https://github.com/bess1lie/apihunter/issues"
 
@@ -85,7 +85,7 @@ source = ["apihunter"]
 packages = ["apihunter"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/apihunter", "/docs", "/LICENSE", "/README.md", "/scope.example.yaml", "/CHANGELOG.md", "/SECURITY.md", "/CONTRIBUTING.md"]
+include = ["/apihunter", "/docs", "/LICENSE", "/README.md", "/README.en.md", "/scope.example.yaml", "/CHANGELOG.md", "/SECURITY.md", "/CONTRIBUTING.md"]
 exclude = ["apihunter/__pycache__"]
 
 [tool.coverage.report]

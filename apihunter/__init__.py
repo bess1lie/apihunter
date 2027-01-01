@@ -8,6 +8,6 @@ try:
 
     __version__ = _get_version("apihunter-bess1lie")
 except Exception:
-    __version__ = "1.0.0"
+    __version__ = "2.0.0"
 
 __author__ = "bess1lie"
