@@ -4,7 +4,7 @@
 
 apihunter is a Python CLI for reviewing REST APIs during an authorized application security assessment. It collects OpenAPI and HTTP observations and puts them in a report for a reviewer to verify.
 
-**Local 2.0.0 candidate** · Latest published release [v1.2.1](https://github.com/bess1lie/apihunter/releases/tag/v1.2.1) · Python 3.11+ · [MIT](LICENSE)
+**2.0.0 source on main** · Latest published release [v1.2.1](https://github.com/bess1lie/apihunter/releases/tag/v1.2.1) · Python 3.11+ · [MIT](LICENSE)
 
 ## What a review produces
 
@@ -22,7 +22,7 @@ Use Import to open two OpenAPI 3.0 or 3.1 JSON files and a SARIF 2.1.0 report. C
 
 Imported paths and parameter names use aliases. Original messages and evidence text stay in the source files. JSON export and printing include all rows of the selected documents. Disable browser headers and footers when printing to PDF to omit the local path. Reloading clears the session.
 
-The wheel and source archive include `apihunter/report/offline.html`. Locate the installed file with the command below and open it in a browser.
+The wheel and source archive built from main include `apihunter/report/offline.html`. Locate the installed file with the command below and open it in a browser.
 
 ```sh
 python -c 'from importlib.resources import files; print(files("apihunter") / "report" / "offline.html")'
